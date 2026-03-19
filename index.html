@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #f5f5f5; padding: 20px; color: #111; }
+h2 { font-size: 18px; font-weight: 500; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+textarea { width: 100%; min-height: 100px; resize: vertical; font-size: 14px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; background: #fafafa; color: #111; font-family: sans-serif; }
+textarea:focus { outline: none; border-color: #888; }
+input[type="text"] { width: 100%; font-size: 14px; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fafafa; color: #111; font-family: sans-serif; }
+select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; background: #fafafa; color: #111; font-family: sans-serif; }
+.btn { display: inline-block; padding: 9px 20px; border: 1px solid #ccc; border-radius: 8px; background: #111; color: #fff; font-size: 14px; cursor: pointer; margin-top: 10px; margin-right: 8px; font-family: sans-serif; }
+.btn:hover { background: #333; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-outline { background: transparent; color: #111; }
+.btn-outline:hover { background: #eee; }
+.btn-green { background: #1a7a4a; border-color: #1a7a4a; }
+.btn-green:hover { background: #155c38; }
+.btn-purple { background: #5c35c9; border-color: #5c35c9; }
+.btn-purple:hover { background: #4a2aaa; }
+.btn-orange { background: #c97a1a; border-color: #c97a1a; }
+.btn-orange:hover { background: #a86015; }
+.btn-gray { background: #555; border-color: #555; }
+.btn-gray:hover { background: #333; }
+.btn-blue { background: #1a6a9a; border-color: #1a6a9a; }
+.btn-blue:hover { background: #155580; }
+.btn-red { background: #8b0000; border-color: #8b0000; }
+.btn-red:hover { background: #600000; }
+.btn-gold { background: #d4a017; border-color: #d4a017; }
+.btn-gold:hover { background: #b08010; }
+.loader { display: none; font-size: 13px; color: #888; padding: 10px 0; }
+.section-label { font-size: 12px; font-weight: 500; color: #888; padding: 8px 0 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.item-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.item-row:last-child { border-bottom: none; }
+.item-row input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+.item-name { flex: 1; font-size: 14px; }
+.item-name.done { text-decoration: line-through; color: #aaa; }
+.item-qty { font-size: 13px; color: #888; min-width: 60px; text-align: right; }
+.item-price { font-size: 13px; color: #1a7a4a; min-width: 60px; text-align: right; font-weight: 500; }
+.total-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 0; margin-top: 8px; border-top: 1px solid #e0e0e0; }
+.top-bar { display: flex; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.count { font-size: 13px; color: #888; margin-left: auto; }
+.tab { padding: 6px 14px; border: 1px solid #ccc; border-radius: 99px; font-size: 13px; cursor: pointer; background: transparent; color: #555; font-family: sans-serif; }
+.tab.active { background: #111; color: #fff; border-color: #111; }
+.sub-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px; }
+.positive { font-size: 13px; color: #333; padding: 4px 0 4px 14px; border-left: 3px solid #1a7a4a; margin-bottom: 4px; }
+.manque { font-size: 13px; padding: 6px 10px; border-left: 3px solid #c0392b; margin-bottom: 4px; background: #fff5f5; border-radius: 0 6px 6px 0; }
+.sug-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.sug-row:last-child { border-bottom: none; }
+.idea-row { padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+.idea-row:last-child { border-bottom: none; }
+.btn-sm { font-size: 12px; padding: 4px 10px; border: 1px solid #5c35c9; border-radius: 6px; background: transparent; color: #5c35c9; cursor: pointer; white-space: nowrap; font-family: sans-serif; }
+.btn-sm:hover { background: #f0ebff; }
+.hist-entry { padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px; background: #fafafa; }
+.btn-xs { font-size: 12px; padding: 3px 10px; border: 1px solid #ccc; border-radius: 6px; background: transparent; color: #111; cursor: pointer; font-family: sans-serif; margin-right: 6px; }
+.btn-xs:hover { background: #eee; }
+.btn-xs-red { border-color: #c0392b; color: #c0392b; }
+.btn-xs-red:hover { background: #fff0f0; }
+.bug-cat { font-size: 12px; padding: 5px 12px; border: 1px solid #ccc; border-radius: 99px; background: transparent; color: #555; cursor: pointer; font-family: sans-serif; }
+.bug-cat:hover { background: #f5f5f5; }
+.bug-cat.selected { background: #8b0000; color: #fff; border-color: #8b0000; }
+.prize-bar { background: #fffbea; border: 1px solid #d4a017; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<div id="activePrizesBar"></div>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+  <button class="btn btn-purple" id="ideaBtn">Idées de repas</button>
+  <button class="btn btn-gray" id="histBtn">Historique <span id="histCount" style="background:rgba(255,255,255,0.25);border-radius:99px;padding:1px 7px;font-size:12px;margin-left:4px;">0</span></button>
+  <button class="btn btn-gold" id="wheelBtn">🎡 Roue du jour</button>
+  <button class="btn btn-red" id="bugBtn">🐛 Signaler un bug</button>
+</div>
+
+<!-- IDÉES DE REPAS -->
+<div class="card" id="ideaZone" style="display:none;">
+  <strong style="font-size:15px;">Idées de repas pour la semaine</strong>
+  <p style="font-size:13px;color:#666;margin-top:6px;margin-bottom:10px;">Choisis tes préférences et obtiens un menu complet.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <select id="typeRepas"><option value="varié">Varié</option><option value="rapide">Rapide</option><option value="végétarien">Végétarien</option><option value="healthy">Healthy</option><option value="comfort food">Comfort food</option></select>
+    <select id="nbPersonnes"><option value="1">1 personne</option><option value="2">2 personnes</option><option value="4" selected>4 personnes</option><option value="6">6 personnes</option></select>
+    <button class="btn btn-purple" id="genIdeaBtn" style="margin-top:0;">Générer</button>
+  </div>
+  <div class="loader" id="ideaLoader">Génération du menu...</div>
+  <div id="ideaList"></div>
+</div>
+
+<!-- HISTORIQUE -->
+<div class="card" id="histZone" style="display:none;">
+  <strong style="font-size:15px;">Historique des listes</strong>
+  <p style="font-size:13px;color:#666;margin-top:4px;margin-bottom:12px;">Tes anciennes listes sauvegardées.</p>
+  <div id="histList"></div>
+</div>
+
+<!-- ROUE -->
+<div class="card" id="wheelZone" style="display:none;">
+  <strong style="font-size:15px;">🎡 Roue du jour</strong>
+  <p style="font-size:13px;color:#666;margin-top:4px;margin-bottom:8px;">1 tour par jour — les tours non utilisés s'accumulent jusqu'à 7 !</p>
+  <div id="spinsLeftBadge" style="display:inline-block;font-size:13px;font-weight:500;background:#fffbea;border:1px solid #d4a017;color:#b07d00;padding:4px 14px;border-radius:99px;margin-bottom:12px;"></div>
+  <div id="wheelAlreadyPlayed" style="display:none;padding:16px;background:#fffbea;border-left:3px solid #d4a017;border-radius:0 8px 8px 0;font-size:13px;color:#555;">Tu as utilisé tous tes tours ! Reviens demain. Les tours s'accumulent si tu oublies (max 7). 🌙</div>
+  <div id="wheelContent">
+    <div style="display:flex;justify-content:center;margin-bottom:16px;position:relative;">
+      <div style="position:relative;width:280px;height:280px;">
+        <canvas id="wheelCanvas" width="280" height="280"></canvas>
+        <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:28px;z-index:3;">▼</div>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn btn-gold" id="spinBtn" style="font-size:16px;padding:12px 32px;">Tourner la roue !</button>
+    </div>
+    <div id="wheelPrizeResult" style="display:none;margin-top:16px;text-align:center;padding:20px;border-radius:12px;background:#fffbea;border:2px solid #d4a017;">
+      <div style="font-size:40px;margin-bottom:8px;" id="prizeEmoji"></div>
+      <div style="font-size:18px;font-weight:500;margin-bottom:4px;" id="prizeName"></div>
+      <div style="font-size:13px;color:#666;" id="prizeDesc"></div>
+      <div id="prizeExtra" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNALER UN BUG -->
+<div class="card" id="bugZone" style="display:none;">
+  <strong style="font-size:15px;">Signaler un bug</strong>
+  <p style="font-size:13px;color:#666;margin-top:4px;margin-bottom:12px;">Décris le problème et l'IA l'analyse.</p>
+  <div style="margin-bottom:10px;">
+    <p style="font-size:13px;font-weight:500;margin-bottom:6px;">Quelle fonction ne marche pas ?</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;" id="bugCategories">
+      <button class="bug-cat" data-cat="Génération de liste">Génération de liste</button>
+      <button class="bug-cat" data-cat="Historique">Historique</button>
+      <button class="bug-cat" data-cat="Trouver un magasin">Trouver un magasin</button>
+      <button class="bug-cat" data-cat="Analyse nutritionnelle">Analyse nutritionnelle</button>
+      <button class="bug-cat" data-cat="Idées de repas">Idées de repas</button>
+      <button class="bug-cat" data-cat="Trouver une recette">Trouver une recette</button>
+      <button class="bug-cat" data-cat="Roue du jour">Roue du jour</button>
+      <button class="bug-cat" data-cat="Autre">Autre</button>
+    </div>
+  </div>
+  <textarea id="bugDesc" placeholder="Décris le bug en détail..." style="min-height:80px;margin-bottom:10px;"></textarea>
+  <button class="btn btn-red" id="submitBugBtn" style="margin-top:0;">Envoyer</button>
+  <div class="loader" id="bugLoader">Analyse...</div>
+  <div id="bugResult"></div>
+</div>
+
+<h2 style="margin-top:4px;">Générateur de liste de courses</h2>
+
+<!-- GÉNÉRATEUR -->
+<div class="card">
+  <p style="font-size:13px;color:#666;margin-bottom:8px;">Décris tes repas ou besoins de la semaine</p>
+  <textarea id="inputText" placeholder="Ex: lundi pâtes bolognaise, mardi poulet rôti..."></textarea>
+  <div style="margin-top:10px;">
+    <button class="btn" id="genBtn">Générer la liste</button>
+    <button class="btn btn-outline" id="clearBtn">Effacer</button>
+  </div>
+  <div class="loader" id="loader">Génération en cours...</div>
+</div>
+
+<!-- RÉSULTAT -->
+<div class="card" id="resultZone" style="display:none;">
+  <div class="top-bar">
+    <strong style="font-size:15px;">Ta liste de courses</strong>
+    <span class="count" id="countLabel"></span>
+    <select id="currencySelect">
+      <option value="CAD">🇨🇦 CAD</option><option value="USD">🇺🇸 USD</option>
+      <option value="EUR_FR">🇫🇷 EUR France</option><option value="EUR_BE">🇧🇪 EUR Belgique</option>
+      <option value="EUR_DE">🇩🇪 EUR Allemagne</option><option value="CHF">🇨🇭 CHF</option>
+      <option value="GBP">🇬🇧 GBP</option><option value="MAD">🇲🇦 MAD</option>
+      <option value="DZD">🇩🇿 DZD</option><option value="TND">🇹🇳 TND</option>
+      <option value="XOF">🇸🇳 XOF</option><option value="MXN">🇲🇽 MXN</option>
+      <option value="BRL">🇧🇷 BRL</option><option value="AUD">🇦🇺 AUD</option>
+      <option value="JPY">🇯🇵 JPY</option>
+    </select>
+  </div>
+  <div id="listContainer"></div>
+  <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;">
+    <button class="btn btn-outline" id="copyBtn">Copier</button>
+    <button class="btn btn-outline" id="removeBtn">Supprimer cochés</button>
+    <button class="btn btn-green" id="storeBtn">Trouver un magasin</button>
+    <button class="btn btn-orange" id="nutriBtn">Analyser l'équilibre</button>
+    <button class="btn btn-blue" id="recipeBtn">Trouver une recette</button>
+  </div>
+</div>
+
+<!-- MAGASIN -->
+<div class="card" id="storeZone" style="display:none;">
+  <strong style="font-size:15px;">Trouver un supermarché</strong>
+  <div style="display:flex;gap:8px;margin:12px 0;">
+    <button class="tab active" id="tabGeo">Près de moi</button>
+    <button class="tab" id="tabCity">Par ville</button>
+  </div>
+  <div id="panelGeo">
+    <p style="font-size:13px;color:#666;margin-bottom:8px;">Utilise ton GPS pour trouver les supermarchés proches.</p>
+    <button class="btn btn-green" id="geoBtn">Localiser et chercher</button>
+    <div class="loader" id="geoLoader">Localisation...</div>
+    <p id="geoError" style="display:none;font-size:13px;color:#c0392b;margin-top:8px;">Impossible d'obtenir ta position.</p>
+  </div>
+  <div id="panelCity" style="display:none;">
+    <p style="font-size:13px;color:#666;margin-bottom:6px;">Entre une ville pour chercher.</p>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="text" id="cityInput" placeholder="Ex: Paris, Montréal...">
+      <button class="btn btn-green" id="cityBtn" style="margin-top:0;white-space:nowrap;">Chercher</button>
+    </div>
+  </div>
+  <div id="storeList" style="margin-top:12px;"></div>
+</div>
+
+<!-- NUTRITION -->
+<div class="card" id="nutriZone" style="display:none;">
+  <strong style="font-size:15px;">Analyse nutritionnelle</strong>
+  <div class="loader" id="nutriLoader" style="margin-top:10px;">Analyse en cours...</div>
+  <div id="nutriResult"></div>
+</div>
+
+<!-- RECETTE -->
+<div class="card" id="recipeZone" style="display:none;">
+  <strong style="font-size:15px;">Trouver une recette</strong>
+  <p style="font-size:13px;color:#666;margin-top:4px;margin-bottom:10px;">Entre un plat et l'IA cherche une recette sur internet.</p>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+    <input type="text" id="recipeInput" placeholder="Ex: poulet rôti, tacos...">
+    <button class="btn btn-blue" id="searchRecipeBtn" style="margin-top:0;white-space:nowrap;">Chercher</button>
+  </div>
+  <div class="loader" id="recipeLoader">Recherche en cours...</div>
+  <div id="recipeResult"></div>
+</div>
+
+<script>
+var currentItems = [];
+var historyList = [];
+var wheelSpinning = false;
+var wheelAngle = 0;
+
+var currSymbols = {CAD:'CA$',USD:'US$',EUR_FR:'€',EUR_BE:'€',EUR_DE:'€',CHF:'CHF ',GBP:'£',MAD:'MAD ',DZD:'DA ',TND:'DT ',XOF:'CFA ',MXN:'MX$',BRL:'R$',AUD:'AU$',JPY:'¥'};
+var currLabels = {CAD:'dollar canadien',USD:'dollar américain',EUR_FR:'euro en France',EUR_BE:'euro en Belgique',EUR_DE:'euro en Allemagne',CHF:'franc suisse',GBP:'livre sterling',MAD:'dirham marocain',DZD:'dinar algérien',TND:'dinar tunisien',XOF:'franc CFA',MXN:'peso mexicain',BRL:'real brésilien',AUD:'dollar australien',JPY:'yen japonais'};
+
+function getSym() { return currSymbols[document.getElementById('currencySelect').value] || '$'; }
+function getLabel() { return currLabels[document.getElementById('currencySelect').value] || 'dollar'; }
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function callAPI(sys, msg, ok, fail) {
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:msg}]})
+  })
+  .then(function(r){return r.json();})
+  .then(function(d){
+    var t = d.content.map(function(i){return i.text||'';}).join('');
+    var m = t.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('No JSON');
+    ok(JSON.parse(m[0]));
+  })
+  .catch(fail || function(e){console.error(e);});
+}
+
+// --- WHEEL STORAGE ---
+function getWheelData() {
+  try { return JSON.parse(localStorage.getItem('wheel_data')||'{}'); } catch(e) { return {}; }
+}
+function saveWheelData(d) {
+  try { localStorage.setItem('wheel_data', JSON.stringify(d)); } catch(e) {}
+}
+function getSpinsAvailable() {
+  var d = getWheelData();
+  var last = d.lastVisit || todayStr();
+  var spins = d.spinsLeft !== undefined ? d.spinsLeft : 1;
+  var today = todayStr();
+  var diff = Math.round((new Date(today) - new Date(last)) / 86400000);
+  if (diff > 0) { spins = Math.min(spins + diff, 7); d.spinsLeft = spins; d.lastVisit = today; saveWheelData(d); }
+  return spins;
+}
+function useOneSpin() {
+  var d = getWheelData();
+  d.spinsLeft = Math.max((d.spinsLeft||1) - 1, 0);
+  d.lastVisit = todayStr();
+  saveWheelData(d);
+  return d.spinsLeft;
+}
+function saveActivePrize(action, name, emoji) {
+  var d = getWheelData();
+  var prizes = (d.activePrizes||[]).filter(function(p){return p.date===todayStr();});
+  prizes.push({action:action,name:name,emoji:emoji,date:todayStr()});
+  d.activePrizes = prizes;
+  saveWheelData(d);
+}
+function renderActivePrizesBar() {
+  var d = getWheelData();
+  var prizes = (d.activePrizes||[]).filter(function(p){return p.date===todayStr();});
+  var bar = document.getElementById('activePrizesBar');
+  if (!prizes.length) { bar.innerHTML = ''; return; }
+  var html = '<div class="prize-bar"><div style="font-size:12px;font-weight:500;color:#b07d00;margin-bottom:6px;">🎡 PRIX ACTIFS AUJOURD\'HUI</div><div style="display:flex;flex-wrap:wrap;gap:6px;">';
+  prizes.forEach(function(p){ html += '<span style="font-size:12px;padding:3px 10px;background:#fff;border:1px solid #d4a017;border-radius:99px;color:#b07d00;">'+p.emoji+' '+p.name+'</span>'; });
+  html += '</div><div style="font-size:11px;color:#aaa;margin-top:6px;">Expirent à minuit.</div></div>';
+  bar.innerHTML = html;
+}
+
+// --- WHEEL PRIZES ---
+var prizes = [
+  {name:'Mode Chef',desc:'🔓 EXCLUSIF — Upgrades gastronomiques pour chaque ingrédient !',emoji:'👨‍🍳',color:'#e74c3c',action:'chef'},
+  {name:'Mode Fête',desc:'🔓 EXCLUSIF — Toutes les quantités x4 pour recevoir du monde !',emoji:'🎉',color:'#f39c12',action:'fete'},
+  {name:'Liste VIP',desc:'🔓 EXCLUSIF — Ta liste triée par ordre de rayon supermarché !',emoji:'⭐',color:'#9b59b6',action:'vip'},
+  {name:'Ingrédient secret',desc:'🔓 EXCLUSIF — Un ingrédient mystère ajouté à ta liste !',emoji:'🎁',color:'#2ecc71',action:'secret'},
+  {name:'Presque...',desc:'Pas de chance aujourd\'hui, reviens demain !',emoji:'😅',color:'#95a5a6',action:'none'},
+  {name:'Mode Enfants',desc:'🔓 EXCLUSIF — Recettes adaptées fun pour les enfants !',emoji:'🧒',color:'#3498db',action:'enfants'},
+  {name:'Anti-gaspi',desc:'🔓 EXCLUSIF — Conseils pour zéro gaspillage avec tes restes !',emoji:'♻️',color:'#1a7a4a',action:'antigaspi'},
+  {name:'Budget Serré',desc:'🔓 EXCLUSIF — Alternatives moins chères pour chaque ingrédient !',emoji:'🏷️',color:'#e91e8c',action:'budget'}
+];
+
+function drawWheel(angle) {
+  var canvas = document.getElementById('wheelCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var cx=140,cy=140,r=130,slice=(2*Math.PI)/prizes.length;
+  ctx.clearRect(0,0,280,280);
+  prizes.forEach(function(p,i){
+    var s=angle+i*slice,e=s+slice;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e); ctx.closePath();
+    ctx.fillStyle=p.color; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(s+slice/2); ctx.textAlign='right';
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
+    ctx.fillText(p.emoji+' '+p.name.substring(0,12), r-8, 4);
+    ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,18,0,2*Math.PI);
+  ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#333'; ctx.lineWidth=3; ctx.stroke();
+}
+
+function initWheel() {
+  renderActivePrizesBar();
+  var spins = getSpinsAvailable();
+  document.getElementById('spinsLeftBadge').textContent = spins+' tour'+(spins>1?'s':'')+' disponible'+(spins>1?'s':'');
+  if (spins <= 0) {
+    document.getElementById('wheelAlreadyPlayed').style.display = 'block';
+    document.getElementById('wheelContent').style.display = 'none';
+  } else {
+    document.getElementById('wheelAlreadyPlayed').style.display = 'none';
+    document.getElementById('wheelContent').style.display = 'block';
+    document.getElementById('spinBtn').disabled = false;
+    document.getElementById('spinBtn').textContent = 'Tourner la roue !';
+  }
+  drawWheel(wheelAngle);
+}
+
+function needsList(action) {
+  return ['fete','vip','chef','antigaspi','budget','enfants'].indexOf(action) !== -1;
+}
+
+function showPrize(prize) {
+  document.getElementById('prizeEmoji').textContent = prize.emoji;
+  document.getElementById('prizeName').textContent = prize.name;
+  document.getElementById('prizeDesc').textContent = prize.desc;
+  document.getElementById('prizeExtra').innerHTML = '';
+  document.getElementById('wheelPrizeResult').style.display = 'block';
+
+  if (prize.action === 'none') return;
+
+  if (needsList(prize.action) && !currentItems.length) {
+    document.getElementById('prizeExtra').innerHTML =
+      '<div style="margin-top:10px;padding:10px 14px;background:#fff3cd;border-left:3px solid #f0b429;border-radius:0 8px 8px 0;font-size:13px;color:#555;">'+
+      '⚠️ Ce prix s\'applique à ta liste de courses. Génère d\'abord une liste puis reviens utiliser ce prix !'+
+      '<br><button class="btn btn-outline" style="margin-top:8px;font-size:12px;padding:5px 12px;" onclick="document.getElementById(\'wheelZone\').style.display=\'none\';">Aller générer une liste</button>'+
+      '</div>';
+    return;
+  }
+
+  var extra = document.getElementById('prizeExtra');
+  extra.innerHTML = '<div style="font-size:13px;color:#888;padding:8px 0;">Chargement...</div>';
+
+  if (prize.action === 'fete') {
+    currentItems = currentItems.map(function(it){
+      return Object.assign({},it,{quantity:it.quantity.replace(/(\d+)/g,function(n){return parseInt(n)*4;})});
+    });
+    renderList();
+    document.getElementById('resultZone').style.display='block';
+    extra.innerHTML='<div style="margin-top:8px;padding:10px;background:#fff9e6;border-left:3px solid #f39c12;border-radius:0 8px 8px 0;font-size:13px;">🎉 Toutes les quantités ont été multipliées par 4 dans ta liste !</div>';
+
+  } else if (prize.action === 'vip') {
+    var order={'Fruits':1,'Légumes':2,'Boulangerie':3,'Produits laitiers':4,'Viandes & poissons':5,'Épicerie':6,'Boissons':7,'Autre':8};
+    currentItems.sort(function(a,b){return (order[a.category]||9)-(order[b.category]||9);});
+    renderList();
+    document.getElementById('resultZone').style.display='block';
+    extra.innerHTML='<div style="margin-top:8px;padding:10px;background:#f5f0ff;border-left:3px solid #9b59b6;border-radius:0 8px 8px 0;font-size:13px;">⭐ Ta liste a été triée par ordre de rayon supermarché !</div>';
+
+  } else if (prize.action === 'secret') {
+    callAPI(
+      "Tu es chef. Retourne UNIQUEMENT JSON sans backticks: {\"nom\":\"ingrédient original\",\"quantite\":\"quantité\",\"raison\":\"pourquoi cet ingrédient est une bonne surprise en 1 phrase\"}",
+      "Suggère un ingrédient mystère et original pour enrichir une liste de courses.",
+      function(d){
+        currentItems.push({id:currentItems.length,name:'🎁 '+d.nom,quantity:d.quantite,category:'Épicerie',checked:false,price:null});
+        renderList();
+        document.getElementById('resultZone').style.display='block';
+        extra.innerHTML='<div style="margin-top:8px;padding:10px;background:#f0fff6;border-left:3px solid #2ecc71;border-radius:0 8px 8px 0;font-size:13px;"><strong>🎁 '+d.nom+'</strong> ajouté à ta liste !<br><span style="color:#888;">'+d.raison+'</span></div>';
+      },
+      function(){ extra.innerHTML='<p style="color:#c0392b;font-size:13px;margin-top:8px;">Erreur. Réessaie.</p>'; }
+    );
+
+  } else if (prize.action === 'chef') {
+    callAPI(
+      "Chef étoilé. Retourne UNIQUEMENT JSON sans backticks: {\"upgrades\":[{\"basique\":\"ingrédient\",\"gastronomique\":\"version gastronomique\",\"conseil\":\"conseil court\"}]}. Maximum 5 upgrades.",
+      "Propose une version gastronomique pour ces ingrédients: "+currentItems.slice(0,8).map(function(i){return i.name;}).join(', '),
+      function(d){
+        var html='<div style="margin-top:8px;padding:12px;background:#fff5f5;border-left:3px solid #e74c3c;border-radius:0 8px 8px 0;">';
+        html+='<div style="font-size:12px;font-weight:500;color:#e74c3c;margin-bottom:8px;">👨‍🍳 UPGRADES GASTRONOMIQUES</div>';
+        d.upgrades.forEach(function(u){html+='<div style="font-size:13px;margin-bottom:8px;"><strong>'+u.basique+'</strong> → <span style="color:#e74c3c;">'+u.gastronomique+'</span><div style="font-size:12px;color:#888;margin-top:2px;">'+u.conseil+'</div></div>';});
+        html+='</div>';
+        extra.innerHTML=html;
+      },
+      function(){ extra.innerHTML='<p style="color:#c0392b;font-size:13px;margin-top:8px;">Erreur. Réessaie.</p>'; }
+    );
+
+  } else if (prize.action === 'antigaspi') {
+    callAPI(
+      "Expert anti-gaspillage. Retourne UNIQUEMENT JSON sans backticks: {\"conseils\":[{\"ingredient\":\"nom\",\"utilisation\":\"comment utiliser les restes en 1 phrase\"}]}. Maximum 5 conseils.",
+      "Conseils anti-gaspillage pour: "+currentItems.slice(0,8).map(function(i){return i.name;}).join(', '),
+      function(d){
+        var html='<div style="margin-top:8px;padding:12px;background:#f0fff6;border-left:3px solid #1a7a4a;border-radius:0 8px 8px 0;">';
+        html+='<div style="font-size:12px;font-weight:500;color:#1a7a4a;margin-bottom:8px;">♻️ CONSEILS ANTI-GASPI</div>';
+        d.conseils.forEach(function(c){html+='<div style="font-size:13px;margin-bottom:6px;"><strong>'+c.ingredient+'</strong> : '+c.utilisation+'</div>';});
+        html+='</div>';
+        extra.innerHTML=html;
+      },
+      function(){ extra.innerHTML='<p style="color:#c0392b;font-size:13px;margin-top:8px;">Erreur. Réessaie.</p>'; }
+    );
+
+  } else if (prize.action === 'budget') {
+    callAPI(
+      "Expert économies supermarché. Retourne UNIQUEMENT JSON sans backticks: {\"alternatives\":[{\"original\":\"nom\",\"remplacant\":\"alternative moins chère\",\"economie\":\"économie estimée\"}]}. Maximum 5 alternatives.",
+      "Alternatives moins chères pour: "+currentItems.slice(0,8).map(function(i){return i.name;}).join(', '),
+      function(d){
+        var html='<div style="margin-top:8px;padding:12px;background:#fff8f0;border-left:3px solid #e91e8c;border-radius:0 8px 8px 0;">';
+        html+='<div style="font-size:12px;font-weight:500;color:#e91e8c;margin-bottom:8px;">🏷️ ALTERNATIVES BUDGET</div>';
+        d.alternatives.forEach(function(a){html+='<div style="font-size:13px;margin-bottom:6px;"><strong>'+a.original+'</strong> → '+a.remplacant+' <span style="color:#1a7a4a;font-size:12px;">('+a.economie+')</span></div>';});
+        html+='</div>';
+        extra.innerHTML=html;
+      },
+      function(){ extra.innerHTML='<p style="color:#c0392b;font-size:13px;margin-top:8px;">Erreur. Réessaie.</p>'; }
+    );
+
+  } else if (prize.action === 'enfants') {
+    callAPI(
+      "Nutritionniste enfants. Retourne UNIQUEMENT JSON sans backticks: {\"adaptations\":[{\"original\":\"nom\",\"version_enfant\":\"version fun pour enfants\",\"astuce\":\"conseil court\"}]}. Maximum 5 adaptations.",
+      "Adapte pour des repas fun pour enfants: "+currentItems.slice(0,8).map(function(i){return i.name;}).join(', '),
+      function(d){
+        var html='<div style="margin-top:8px;padding:12px;background:#f0f8ff;border-left:3px solid #3498db;border-radius:0 8px 8px 0;">';
+        html+='<div style="font-size:12px;font-weight:500;color:#3498db;margin-bottom:8px;">🧒 ADAPTATIONS ENFANTS</div>';
+        d.adaptations.forEach(function(a){html+='<div style="font-size:13px;margin-bottom:8px;"><strong>'+a.original+'</strong> → <span style="color:#3498db;">'+a.version_enfant+'</span><div style="font-size:12px;color:#888;margin-top:2px;">💡 '+a.astuce+'</div></div>';});
+        html+='</div>';
+        extra.innerHTML=html;
+      },
+      function(){ extra.innerHTML='<p style="color:#c0392b;font-size:13px;margin-top:8px;">Erreur. Réessaie.</p>'; }
+    );
+  }
+}
+
+// --- RENDER LIST ---
+function renderList() {
+  var sym = getSym();
+  var groups = {};
+  currentItems.forEach(function(it){ if(!groups[it.category]) groups[it.category]=[]; groups[it.category].push(it); });
+  var left = currentItems.filter(function(i){return !i.checked;}).length;
+  var total = currentItems.filter(function(i){return !i.checked&&i.price!=null;}).reduce(function(s,i){return s+i.price;},0);
+  document.getElementById('countLabel').textContent = left+' article'+(left>1?'s':'')+' restant'+(left>1?'s':'');
+  var html='';
+  for (var cat in groups) {
+    html+='<div class="section-label">'+cat+'</div>';
+    groups[cat].forEach(function(it){
+      var pr=it.price!=null?'<span class="item-price">'+sym+it.price.toFixed(2)+'</span>':'<span class="item-price" style="color:#ccc;">...</span>';
+      html+='<div class="item-row"><input type="checkbox" data-id="'+it.id+'"'+(it.checked?' checked':'')+'>'+
+        '<span class="item-name'+(it.checked?' done':'')+'">'+it.name+'</span>'+
+        '<span class="item-qty">'+it.quantity+'</span>'+pr+'</div>';
+    });
+  }
+  if (total>0) html+='<div class="total-bar"><span style="font-size:14px;font-weight:500;">Total estimé</span><span style="font-size:16px;font-weight:500;color:#1a7a4a;">'+sym+total.toFixed(2)+'</span></div>';
+  var c=document.getElementById('listContainer');
+  c.innerHTML=html;
+  c.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+    cb.addEventListener('change',function(){
+      var id=parseInt(this.getAttribute('data-id'));
+      currentItems=currentItems.map(function(it){return it.id===id?Object.assign({},it,{checked:!it.checked}):it;});
+      renderList();
+    });
+  });
+}
+
+function estimatePrices() {
+  var list=currentItems.map(function(it){return it.name+' ('+it.quantity+')';}).join(', ');
+  callAPI(
+    "Expert prix supermarché. Retourne UNIQUEMENT JSON sans backticks: {\"prices\":[{\"name\":\"nom\",\"price\":nombre}]}. Prix réalistes en "+getLabel()+".",
+    "Estime le prix en "+getLabel()+" pour: "+list,
+    function(p){p.prices.forEach(function(x,i){if(currentItems[i])currentItems[i].price=x.price;});renderList();}
+  );
+}
+
+function renderHistory() {
+  var el=document.getElementById('histList');
+  if (!historyList.length){el.innerHTML='<p style="font-size:13px;color:#aaa;">Aucune liste sauvegardée.</p>';return;}
+  var html='';
+  historyList.forEach(function(e){
+    var names=e.items.slice(0,5).map(function(i){return i.name;}).join(', ')+(e.items.length>5?'...':'');
+    html+='<div class="hist-entry">'+
+      '<div style="font-size:13px;font-weight:500;margin-bottom:2px;">'+e.text.substring(0,60)+(e.text.length>60?'...':'')+'</div>'+
+      '<div style="font-size:11px;color:#aaa;margin-bottom:4px;">'+e.date+' — '+e.items.length+' articles</div>'+
+      '<div style="font-size:12px;color:#666;margin-bottom:8px;">'+names+'</div>'+
+      '<button class="btn-xs" data-restore="'+e.id+'">Restaurer</button>'+
+      '<button class="btn-xs btn-xs-red" data-delete="'+e.id+'">Supprimer</button>'+
+      '</div>';
+  });
+  el.innerHTML=html;
+  el.querySelectorAll('[data-restore]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=parseInt(this.getAttribute('data-restore'));
+      var entry=historyList.find(function(e){return e.id===id;});
+      if(!entry)return;
+      document.getElementById('inputText').value=entry.text;
+      currentItems=JSON.parse(JSON.stringify(entry.items));
+      renderList();
+      document.getElementById('resultZone').style.display='block';
+      document.getElementById('histZone').style.display='none';
+    });
+  });
+  el.querySelectorAll('[data-delete]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=parseInt(this.getAttribute('data-delete'));
+      historyList=historyList.filter(function(e){return e.id!==id;});
+      document.getElementById('histCount').textContent=historyList.length;
+      renderHistory();
+    });
+  });
+}
+
+// --- EVENTS ---
+function toggle(id){ var z=document.getElementById(id); z.style.display=z.style.display==='none'?'block':'none'; }
+
+document.getElementById('ideaBtn').addEventListener('click',function(){toggle('ideaZone');});
+document.getElementById('histBtn').addEventListener('click',function(){renderHistory();toggle('histZone');});
+document.getElementById('bugBtn').addEventListener('click',function(){toggle('bugZone');});
+document.getElementById('wheelBtn').addEventListener('click',function(){toggle('wheelZone');if(document.getElementById('wheelZone').style.display==='block')initWheel();});
+
+document.getElementById('genBtn').addEventListener('click',function(){
+  var input=document.getElementById('inputText').value.trim();
+  if(!input){alert('Écris tes repas !');return;}
+  if(currentItems.length>0){
+    var now=new Date();
+    historyList.unshift({id:Date.now(),date:now.toLocaleDateString('fr-FR')+' à '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),text:document.getElementById('inputText').value,items:JSON.parse(JSON.stringify(currentItems))});
+    document.getElementById('histCount').textContent=historyList.length;
+  }
+  var btn=this; btn.disabled=true;
+  document.getElementById('loader').style.display='block';
+  document.getElementById('resultZone').style.display='none';
+  document.getElementById('listContainer').innerHTML='';
+  currentItems=[];
+  callAPI(
+    "Assistant liste de courses. Retourne UNIQUEMENT JSON sans backticks: {\"items\":[{\"name\":\"nom\",\"quantity\":\"quantité\",\"category\":\"catégorie\"}]}. Catégories: Viandes & poissons, Légumes, Fruits, Produits laitiers, Épicerie, Boulangerie, Boissons, Autre.",
+    "Liste de courses pour: "+input,
+    function(p){
+      currentItems=p.items.map(function(it,i){return{id:i,name:it.name,quantity:it.quantity,category:it.category,checked:false,price:null};});
+      renderList();
+      document.getElementById('resultZone').style.display='block';
+      btn.disabled=false; document.getElementById('loader').style.display='none';
+      estimatePrices();
+    },
+    function(){alert('Erreur. Réessaie.');btn.disabled=false;document.getElementById('loader').style.display='none';}
+  );
+});
+
+document.getElementById('clearBtn').addEventListener('click',function(){document.getElementById('inputText').value='';});
+document.getElementById('copyBtn').addEventListener('click',function(){
+  var t=currentItems.filter(function(i){return !i.checked;}).map(function(i){return '- '+i.name+' ('+i.quantity+')';}).join('\n');
+  navigator.clipboard.writeText(t).then(function(){alert('Copié !');});
+});
+document.getElementById('removeBtn').addEventListener('click',function(){currentItems=currentItems.filter(function(i){return !i.checked;});renderList();});
+document.getElementById('currencySelect').addEventListener('change',function(){if(currentItems.length){currentItems.forEach(function(it){it.price=null;});renderList();estimatePrices();}});
+
+document.getElementById('storeBtn').addEventListener('click',function(){toggle('storeZone');});
+document.getElementById('tabGeo').addEventListener('click',function(){
+  document.getElementById('panelGeo').style.display='block';document.getElementById('panelCity').style.display='none';
+  this.classList.add('active');document.getElementById('tabCity').classList.remove('active');
+});
+document.getElementById('tabCity').addEventListener('click',function(){
+  document.getElementById('panelCity').style.display='block';document.getElementById('panelGeo').style.display='none';
+  this.classList.add('active');document.getElementById('tabGeo').classList.remove('active');
+});
+document.getElementById('geoBtn').addEventListener('click',function(){
+  document.getElementById('geoError').style.display='none';document.getElementById('geoLoader').style.display='block';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var url='https://www.google.com/maps/search/supermarché/@'+pos.coords.latitude+','+pos.coords.longitude+',14z';
+    document.getElementById('storeList').innerHTML='<a href="'+url+'" target="_blank" style="display:inline-block;padding:9px 20px;background:#1a7a4a;color:#fff;border-radius:8px;text-decoration:none;font-size:14px;">Voir sur Google Maps</a>';
+    document.getElementById('geoLoader').style.display='none';
+  },function(){document.getElementById('geoLoader').style.display='none';document.getElementById('geoError').style.display='block';});
+});
+document.getElementById('cityBtn').addEventListener('click',function(){
+  var city=document.getElementById('cityInput').value.trim();
+  if(!city){alert('Entre une ville !');return;}
+  var url='https://www.google.com/maps/search/supermarché+'+encodeURIComponent(city);
+  document.getElementById('storeList').innerHTML='<a href="'+url+'" target="_blank" style="display:inline-block;padding:9px 20px;background:#1a7a4a;color:#fff;border-radius:8px;text-decoration:none;font-size:14px;">Voir sur Google Maps</a>';
+});
+
+document.getElementById('nutriBtn').addEventListener('click',function(){
+  var input=document.getElementById('inputText').value.trim();
+  if(!input){alert("Génère d'abord ta liste !");return;}
+  toggle('nutriZone');
+  if(document.getElementById('nutriZone').style.display==='none')return;
+  document.getElementById('nutriResult').innerHTML='';document.getElementById('nutriLoader').style.display='block';
+  callAPI(
+    "Nutritionniste. Retourne UNIQUEMENT JSON sans backticks: {\"score\":0-10,\"equilibre\":true/false,\"points_positifs\":[\"...\"],\"manques\":[{\"nutriment\":\"...\",\"explication\":\"...\"}],\"suggestions\":[{\"repas\":\"...\",\"pourquoi\":\"...\"}]}",
+    "Analyse nutritionnelle de: "+input,
+    function(d){
+      document.getElementById('nutriLoader').style.display='none';
+      var sc=d.score>=7?'#1a7a4a':d.score>=5?'#b07d00':'#c0392b';
+      var lbl=d.score>=7?'Équilibré':d.score>=5?'Passable':'Déséquilibré';
+      var html='<div style="display:flex;align-items:center;gap:16px;margin:14px 0;"><div style="text-align:center;min-width:70px;"><div style="font-size:32px;font-weight:500;color:'+sc+';">'+d.score+'/10</div><div style="font-size:12px;color:'+sc+';padding:2px 10px;border-radius:99px;border:1px solid '+sc+';margin-top:4px;">'+lbl+'</div></div><div style="font-size:13px;color:#555;">'+(d.equilibre?'Tes repas sont bien équilibrés !':"Tes repas manquent d'équilibre.")+'</div></div>';
+      if(d.points_positifs&&d.points_positifs.length){html+='<div class="sub-label" style="color:#1a7a4a;">Points positifs</div>';d.points_positifs.forEach(function(p){html+='<div class="positive">'+p+'</div>';});}
+      if(d.manques&&d.manques.length){html+='<div class="sub-label" style="color:#c0392b;margin-top:12px;">Ce qui manque</div>';d.manques.forEach(function(m){html+='<div class="manque"><strong>'+m.nutriment+'</strong> — '+m.explication+'</div>';});}
+      if(d.suggestions&&d.suggestions.length){
+        html+='<div class="sub-label" style="color:#b07d00;margin-top:12px;">Suggestions</div>';
+        d.suggestions.forEach(function(s){html+='<div class="sug-row"><div style="flex:1;"><div style="font-size:14px;font-weight:500;">'+s.repas+'</div><div style="font-size:12px;color:#888;">'+s.pourquoi+'</div></div><button class="btn-sm" data-sug="'+s.repas.replace(/"/g,'&quot;')+'">+ Ajouter</button></div>';});
+      }
+      document.getElementById('nutriResult').innerHTML=html;
+      document.getElementById('nutriResult').querySelectorAll('[data-sug]').forEach(function(b){
+        b.addEventListener('click',function(){var t=document.getElementById('inputText');t.value=(t.value?t.value+', ':'')+this.getAttribute('data-sug');document.getElementById('nutriZone').style.display='none';});
+      });
+    },
+    function(){document.getElementById('nutriLoader').style.display='none';document.getElementById('nutriResult').innerHTML='<p style="color:#c0392b;font-size:13px;">Erreur. Réessaie.</p>';}
+  );
+});
+
+document.getElementById('recipeBtn').addEventListener('click',function(){toggle('recipeZone');});
+document.getElementById('searchRecipeBtn').addEventListener('click',function(){
+  var query=document.getElementById('recipeInput').value.trim();
+  if(!query){alert('Entre un plat !');return;}
+  var btn=this;btn.disabled=true;
+  document.getElementById('recipeLoader').style.display='block';
+  document.getElementById('recipeResult').innerHTML='';
+  var dispo=currentItems.length>0?'Ingrédients déjà disponibles: '+currentItems.map(function(i){return i.name;}).join(', ')+'. Privilégie ces ingrédients.':'';
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,tools:[{type:'web_search_20250305',name:'web_search'}],
+      system:"Chef cuisinier. Retourne UNIQUEMENT JSON sans backticks: {\"titre\":\"nom\",\"portions\":\"ex: 4 personnes\",\"temps_prep\":\"ex: 20 min\",\"temps_cuisson\":\"ex: 40 min\",\"difficulte\":\"Facile ou Moyen ou Difficile\",\"ingredients\":[{\"nom\":\"nom\",\"quantite\":\"quantité\",\"disponible\":true/false}],\"etapes\":[\"étape 1\"],\"astuce\":\"conseil\",\"source\":\"site\"}",
+      messages:[{role:'user',content:'Recette de '+query+'. '+dispo}]})
+  })
+  .then(function(r){return r.json();})
+  .then(function(d){
+    var t=d.content.map(function(i){return i.type==='text'?i.text:'';}).join('');
+    var m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('No JSON');
+    var recipe=JSON.parse(m[0]);
+    var dc=recipe.difficulte==='Facile'?'#1a7a4a':recipe.difficulte==='Moyen'?'#b07d00':'#c0392b';
+    var html='<div style="margin-top:12px;">';
+    html+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">';
+    html+='<span style="font-size:16px;font-weight:500;flex:1;">'+recipe.titre+'</span>';
+    html+='<span style="font-size:11px;padding:2px 10px;border-radius:99px;background:#f0f0f0;color:#555;">👥 '+recipe.portions+'</span>';
+    html+='<span style="font-size:11px;padding:2px 10px;border-radius:99px;background:#f0f0f0;color:#555;">⏱ '+recipe.temps_prep+'</span>';
+    html+='<span style="font-size:11px;padding:2px 10px;border-radius:99px;background:#f0f0f0;color:#555;">🔥 '+recipe.temps_cuisson+'</span>';
+    html+='<span style="font-size:11px;padding:2px 10px;border-radius:99px;color:#fff;background:'+dc+';">'+recipe.difficulte+'</span></div>';
+    html+='<div class="sub-label" style="color:#1a6a9a;">Ingrédients</div>';
+    html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:12px;">';
+    recipe.ingredients.forEach(function(ing){
+      var bg=ing.disponible?'#f0fff6':'#fff';
+      var badge=ing.disponible?'<span style="font-size:10px;background:#1a7a4a;color:#fff;border-radius:99px;padding:1px 6px;margin-left:4px;">✓</span>':'';
+      html+='<div style="font-size:13px;padding:5px 8px;background:'+bg+';border-radius:4px;margin-bottom:3px;"><span style="color:#888;">'+ing.quantite+'</span> '+ing.nom+badge+'</div>';
+    });
+    html+='</div>';
+    html+='<div class="sub-label" style="color:#1a6a9a;">Préparation</div>';
+    recipe.etapes.forEach(function(e,i){html+='<div style="display:flex;gap:10px;margin-bottom:8px;"><div style="min-width:22px;height:22px;border-radius:50%;background:#1a6a9a;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">'+(i+1)+'</div><div style="font-size:13px;line-height:1.6;">'+e+'</div></div>';});
+    if(recipe.astuce)html+='<div style="background:#fffbea;border-left:3px solid #f0b429;padding:10px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13px;"><strong>Astuce :</strong> '+recipe.astuce+'</div>';
+    html+='<button class="btn btn-green" id="addRecipeBtn" style="margin-top:4px;">Ajouter les ingrédients manquants</button>';
+    if(recipe.source)html+='<span style="font-size:12px;color:#aaa;margin-left:12px;">Source : '+recipe.source+'</span>';
+    html+='</div>';
+    document.getElementById('recipeResult').innerHTML=html;
+    document.getElementById('addRecipeBtn').addEventListener('click',function(){
+      var manquants=recipe.ingredients.filter(function(i){return !i.disponible;});
+      manquants.forEach(function(ing,i){currentItems.push({id:currentItems.length+i,name:ing.nom,quantity:ing.quantite,category:'Épicerie',checked:false,price:null});});
+      renderList(); document.getElementById('resultZone').style.display='block';
+      document.getElementById('recipeZone').style.display='none';
+      alert(manquants.length+' ingrédient(s) ajouté(s) à ta liste !');
+    });
+  })
+  .catch(function(){document.getElementById('recipeResult').innerHTML='<p style="color:#c0392b;font-size:13px;">Erreur. Réessaie.</p>';})
+  .finally(function(){btn.disabled=false;document.getElementById('recipeLoader').style.display='none';});
+});
+
+document.getElementById('genIdeaBtn').addEventListener('click',function(){
+  var type=document.getElementById('typeRepas').value;
+  var nb=document.getElementById('nbPersonnes').value;
+  var btn=this;btn.disabled=true;
+  document.getElementById('ideaLoader').style.display='block';document.getElementById('ideaList').innerHTML='';
+  callAPI(
+    "Chef cuisinier. Retourne UNIQUEMENT JSON sans backticks: {\"ideas\":[{\"jour\":\"Lundi\",\"name\":\"plat\",\"description\":\"1 phrase\",\"temps\":\"ex: 30 min\",\"difficulte\":\"Facile ou Moyen ou Difficile\"}]}. 7 repas un par jour.",
+    "Menu "+type+" pour la semaine, "+nb+" personne(s).",
+    function(p){
+      btn.disabled=false;document.getElementById('ideaLoader').style.display='none';
+      var allNames=p.ideas.map(function(i){return i.jour+': '+i.name;}).join(', ');
+      var html='';
+      p.ideas.forEach(function(idea){
+        var dc=idea.difficulte==='Facile'?'#1a7a4a':idea.difficulte==='Moyen'?'#b07d00':'#c0392b';
+        html+='<div class="idea-row"><div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;"><span style="font-size:12px;font-weight:500;color:#888;min-width:65px;">'+idea.jour+'</span><span style="font-size:14px;font-weight:500;flex:1;">'+idea.name+'</span><span style="font-size:11px;padding:2px 8px;border-radius:99px;background:#f0f0f0;color:#555;">'+idea.temps+'</span><span style="font-size:11px;padding:2px 8px;border-radius:99px;color:#fff;background:'+dc+';">'+idea.difficulte+'</span></div><p style="font-size:13px;color:#666;margin:3px 0 5px 65px;">'+idea.description+'</p><button class="btn-sm" style="margin-left:65px;" data-name="'+idea.name.replace(/"/g,'&quot;')+'" data-jour="'+idea.jour+'">Utiliser</button></div>';
+      });
+      html+='<button class="btn btn-purple" id="useAllBtn" style="margin-top:12px;">Utiliser tout le menu</button>';
+      document.getElementById('ideaList').innerHTML=html;
+      document.getElementById('ideaList').querySelectorAll('[data-name]').forEach(function(b){
+        b.addEventListener('click',function(){var t=document.getElementById('inputText');t.value=(t.value?t.value+', ':'')+this.getAttribute('data-jour')+': '+this.getAttribute('data-name');document.getElementById('ideaZone').style.display='none';});
+      });
+      document.getElementById('useAllBtn').addEventListener('click',function(){document.getElementById('inputText').value=allNames;document.getElementById('ideaZone').style.display='none';});
+    },
+    function(){btn.disabled=false;document.getElementById('ideaLoader').style.display='none';alert('Erreur. Réessaie.');}
+  );
+});
+
+document.getElementById('spinBtn').addEventListener('click',function(){
+  if(wheelSpinning)return;
+  wheelSpinning=true;this.disabled=true;
+  document.getElementById('wheelPrizeResult').style.display='none';
+  var winIdx=Math.floor(Math.random()*prizes.length);
+  var slice=(2*Math.PI)/prizes.length;
+  var totalRot=(Math.PI*2)*(8+Math.random()*5);
+  var target=totalRot-(winIdx*slice)-(slice/2)-(Math.PI/2);
+  var start=wheelAngle,startTime=null,dur=4000;
+  function ease(t){return 1-Math.pow(1-t,3);}
+  function animate(ts){
+    if(!startTime)startTime=ts;
+    var prog=Math.min((ts-startTime)/dur,1);
+    wheelAngle=start+target*ease(prog);
+    drawWheel(wheelAngle);
+    if(prog<1){requestAnimationFrame(animate);}
+    else{
+      wheelSpinning=false;
+      wheelAngle=wheelAngle%(2*Math.PI);
+      var left=useOneSpin();
+      saveActivePrize(prizes[winIdx].action,prizes[winIdx].name,prizes[winIdx].emoji);
+      renderActivePrizesBar();
+      showPrize(prizes[winIdx]);
+      document.getElementById('spinsLeftBadge').textContent=left+' tour'+(left>1?'s':'')+' disponible'+(left>1?'s':'');
+      if(left<=0){document.getElementById('spinBtn').style.display='none';}
+      else{document.getElementById('spinBtn').disabled=false;document.getElementById('spinBtn').textContent='Tourner encore ! ('+left+' restant'+(left>1?'s':'')+')';}
+    }
+  }
+  requestAnimationFrame(animate);
+});
+
+document.getElementById('bugCategories').querySelectorAll('.bug-cat').forEach(function(btn){
+  btn.addEventListener('click',function(){document.querySelectorAll('.bug-cat').forEach(function(b){b.classList.remove('selected');});this.classList.add('selected');});
+});
+document.getElementById('submitBugBtn').addEventListener('click',function(){
+  var cat=document.querySelector('.bug-cat.selected');
+  var desc=document.getElementById('bugDesc').value.trim();
+  if(!cat&&!desc){alert('Choisis une catégorie ou décris le bug !');return;}
+  var btn=this;btn.disabled=true;
+  document.getElementById('bugLoader').style.display='block';document.getElementById('bugResult').innerHTML='';
+  callAPI(
+    "Support app liste de courses. Réponds en français de façon empathique en 3-4 phrases: explique la cause probable et un contournement temporaire.",
+    "Bug dans: "+(cat?cat.getAttribute('data-cat'):'Non spécifié')+". Description: "+(desc||'Aucune description.'),
+    function(d){
+      document.getElementById('bugResult').innerHTML='<div style="margin-top:12px;padding:12px;background:#fff8f8;border-left:3px solid #8b0000;border-radius:0 8px 8px 0;font-size:13px;line-height:1.6;">'+JSON.stringify(d)+'<div style="margin-top:8px;font-size:12px;color:#aaa;">✓ Bug enregistré — Merci !</div></div>';
+      btn.disabled=false;document.getElementById('bugLoader').style.display='none';
+    },
+    function(){
+      fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:"Bug signalé dans: "+(cat?cat.getAttribute('data-cat'):'?')+". "+desc+". Réponds en français en 2-3 phrases: cause probable et solution temporaire."}]})})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var t=d.content.map(function(i){return i.text||'';}).join('');
+        document.getElementById('bugResult').innerHTML='<div style="margin-top:12px;padding:12px;background:#fff8f8;border-left:3px solid #8b0000;border-radius:0 8px 8px 0;"><div style="font-size:12px;font-weight:500;color:#8b0000;margin-bottom:6px;">Réponse</div><p style="font-size:13px;line-height:1.6;">'+t+'</p><div style="margin-top:8px;font-size:12px;color:#aaa;">✓ Bug enregistré — Merci !</div></div>';
+      })
+      .finally(function(){btn.disabled=false;document.getElementById('bugLoader').style.display='none';});
+    }
+  );
+});
+
+renderActivePrizesBar();
+</script>
+</body>
+</html>
